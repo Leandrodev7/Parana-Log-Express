@@ -6,3 +6,5 @@ README.md
 .dev.vars*
 *.map
 .assetsignore
+
+# Validado pelo workflow security-validation
