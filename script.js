@@ -29,6 +29,10 @@ function campo(id, valor) {
 }
 
 function gerarPix(valor) {
+  if (typeof valor !== "string" || !/^\d{1,10}\.\d{2}$/.test(valor)) {
+    throw new Error("Valor fora do formato aceito pelo campo 54 do PIX.");
+  }
+
   const merchantAccountInformation =
     campo("00", "BR.GOV.BCB.PIX") + campo("01", CHAVE);
 
@@ -142,6 +146,13 @@ function calcular() {
     return;
   }
 
+  const valorFormatado = valorCobrado.toFixed(2);
+
+  if (!/^\d{1,10}\.\d{2}$/.test(valorFormatado)) {
+    alert("O valor cobrado excede o limite aceito pelo QR Code PIX.");
+    return;
+  }
+
   const pedagioTotal = isNaN(pedagio) ? 0 : pedagio;
 
   const outrasDespesas = isNaN(outras) ? 0 : outras;
@@ -171,8 +182,6 @@ function calcular() {
   } else {
     lucroElemento.classList.add("lucro-negativo");
   }
-
-  const valorFormatado = valorCobrado.toFixed(2);
 
   const payload = gerarPix(valorFormatado);
 
