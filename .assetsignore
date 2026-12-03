@@ -1,5 +1,6 @@
 # Arquivos de desenvolvimento e metadados que não devem ser publicados como assets
 README.md
+wrangler.jsonc
 .github/
 .vscode/
 .wrangler/
