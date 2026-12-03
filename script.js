@@ -246,27 +246,52 @@ function validarEntrega(entrega) {
     "km", "diesel", "consumo", "pedagio", "outras", "valorCobrado",
     "valorEntrega", "custoCombustivel", "custoTotal", "lucro", "margem",
   ];
+  const camposPermitidos = new Set([...camposTexto, ...camposNumericos]);
+
+  for (const campo of Object.keys(entrega)) {
+    if (!camposPermitidos.has(campo)) {
+      throw new Error("O backup contém campos não reconhecidos. Nenhum dado foi importado.");
+    }
+  }
+
   const registro = {};
 
   camposTexto.forEach((campo) => {
     const valor = entrega[campo];
-    if (valor !== undefined && valor !== null) {
-      if (typeof valor !== "string" || valor.length > 500) {
-        throw new Error("Campo de texto inválido no backup.");
-      }
-      registro[campo] = valor;
+    if (typeof valor !== "string" || valor.length > 500) {
+      throw new Error("Campo de texto ausente ou inválido no backup.");
     }
+    registro[campo] = valor;
   });
 
   camposNumericos.forEach((campo) => {
     const valor = entrega[campo];
-    if (valor !== undefined && valor !== null) {
+    if (valor !== undefined) {
       if (typeof valor !== "number" || !Number.isFinite(valor)) {
         throw new Error("Campo numérico inválido no backup.");
       }
       registro[campo] = valor;
     }
   });
+
+  const valorCobrado = registro.valorCobrado ?? registro.valorEntrega;
+  if (typeof valorCobrado !== "number" || !Number.isFinite(valorCobrado) || valorCobrado <= 0) {
+    throw new Error("Valor cobrado ausente ou inválido no backup.");
+  }
+
+  const camposNaoNegativos = [
+    "km", "diesel", "consumo", "pedagio", "outras",
+    "custoCombustivel", "custoTotal",
+  ];
+  camposNaoNegativos.forEach((campo) => {
+    if (typeof registro[campo] !== "number" || registro[campo] < 0) {
+      throw new Error("Valor numérico ausente ou inválido no backup.");
+    }
+  });
+
+  if (registro.km <= 0 || registro.diesel <= 0 || registro.consumo <= 0) {
+    throw new Error("Distância, preço do diesel e consumo devem ser maiores que zero.");
+  }
 
   return registro;
 }
