@@ -9,3 +9,5 @@ wrangler.jsonc
 .assetsignore
 
 # Validado pelo workflow security-validation
+
+# Wrangler configuration is intentionally not published
