@@ -178,9 +178,10 @@ function calcular() {
 
   pixElemento.innerText = payload;
 
-  qr.src =
-    "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
-    encodeURIComponent(payload);
+  const codigoQR = qrcode(0, "M");
+  codigoQR.addData(payload, "Byte");
+  codigoQR.make();
+  qr.src = codigoQR.createDataURL(4, 4);
 
   qr.removeAttribute("hidden");
   pixElemento.removeAttribute("hidden");
