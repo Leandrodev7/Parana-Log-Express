@@ -26,6 +26,8 @@ jobs:
           node-version: "22"
       - name: Validate JavaScript syntax
         run: node --check script.js
+      - name: Run PIX, backup and storage regression tests
+        run: node --test tests/security.test.cjs
       - name: Validate Cloudflare security headers and asset allowlist
         shell: bash
         run: |
