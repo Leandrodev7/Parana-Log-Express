@@ -21,7 +21,7 @@ O histórico fica no armazenamento local do navegador. Use **Exportar backup** p
 - HTML, CSS e JavaScript
 - `localStorage` para o histórico
 - Umami Analytics para acompanhamento de visitas
-- QRServer para gerar a imagem do QR Code PIX
+- `qrcode-generator`, biblioteca local sob licença MIT, para gerar o QR Code PIX sem enviar dados de cobrança a serviços externos
 
 ## Links
 
