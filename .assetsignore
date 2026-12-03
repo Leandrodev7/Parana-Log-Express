@@ -11,3 +11,5 @@ wrangler.jsonc
 # Validado pelo workflow security-validation
 
 # Wrangler configuration is intentionally not published
+
+# Dry-run do Wrangler validado em CI
