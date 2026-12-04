@@ -123,7 +123,25 @@ function calcular() {
 
   const aviso = document.getElementById("aviso");
 
+  const cliente = document.getElementById("cliente").value.trim();
+
+  const veiculo = document.getElementById("veiculo").value.trim();
+
+  const origem = document.getElementById("origem").value.trim();
+
+  const destino = document.getElementById("destino").value.trim();
+
+  const tipoCarga = document.getElementById("tipoCarga").value.trim();
+
+  const eixos = document.getElementById("eixos").value.trim();
+
   if (
+    !cliente ||
+    !veiculo ||
+    !origem ||
+    !destino ||
+    !tipoCarga ||
+    !eixos ||
     isNaN(km) ||
     km <= 0 ||
     isNaN(diesel) ||
@@ -136,7 +154,7 @@ function calcular() {
     (outrasPreenchidas && (isNaN(outras) || outras < 0))
   ) {
     alert(
-      "Confira os valores informados. Use vírgula nos centavos e ponto para separar milhares.",
+      "Preencha todos os campos obrigatórios e confira os valores numéricos. Use vírgula nos centavos e ponto para separar milhares.",
     );
 
     return;
@@ -239,6 +257,20 @@ function salvarEntrega() {
   alert("Entrega salva com sucesso!");
 
   mostrarHistorico();
+
+  const itens = document.querySelectorAll("#lista-entregas .entrega");
+
+  if (itens.length > 0) {
+    const ultimo = itens[itens.length - 1];
+
+    ultimo.style.borderLeftColor = "#246347";
+
+    setTimeout(() => {
+      ultimo.style.borderLeftColor = "";
+    }, 1500);
+
+    ultimo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function cancelarEntrega(index) {
@@ -398,7 +430,11 @@ document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
 });
 
-document.getElementById("btn").addEventListener("click", calcular);
+document.getElementById("form-entrega").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+
+  calcular();
+});
 
 document.getElementById("salvar").addEventListener("click", salvarEntrega);
 
@@ -480,7 +516,13 @@ function importarBackup(evento) {
 
       localStorage.setItem("entregas", JSON.stringify(dados));
 
-      mostrarHistorico();
+mostrarHistorico();
+
+const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
+
+if (entregasSalvas.length > 0) {
+  ultimaEntrega = entregasSalvas[entregasSalvas.length - 1];
+}
 
       alert("Backup restaurado com sucesso!");
     } catch (erro) {

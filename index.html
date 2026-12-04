@@ -126,15 +126,16 @@
                 </div>
               </div>
 
-              <div class="form-grid">
-                <div class="campo">
-                  <label for="cliente">Cliente</label>
-                  <input id="cliente" type="text" placeholder="Nome do cliente" autocomplete="organization" />
-                </div>
-                <div class="campo">
-                  <label for="veiculo">Veículo</label>
-                  <select id="veiculo">
-                    <option value="">Selecione o veículo</option>
+              <form id="form-entrega">
+                <div class="form-grid">
+                  <div class="campo">
+                    <label for="cliente">Cliente</label>
+                    <input id="cliente" type="text" placeholder="Nome do cliente" autocomplete="organization" required />
+                  </div>
+                  <div class="campo">
+                    <label for="veiculo">Veículo</label>
+                    <select id="veiculo" required>
+                      <option value="">Selecione o veículo</option>
                     <option value="Moto">Moto</option>
                     <option value="Carro">Carro</option>
                     <option value="Van">Van</option>
@@ -148,16 +149,16 @@
                 </div>
                 <div class="campo">
                   <label for="origem">Origem</label>
-                  <input id="origem" type="text" placeholder="Local de origem" autocomplete="off" />
+                  <input id="origem" type="text" placeholder="Local de origem" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="destino">Destino</label>
-                  <input id="destino" type="text" placeholder="Local de destino" autocomplete="off" />
+                  <input id="destino" type="text" placeholder="Local de destino" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="tipoCarga">Tipo de carga</label>
-                  <select id="tipoCarga">
-                    <option value="">Selecione o tipo de carga</option>
+                    <select id="tipoCarga" required>
+                      <option value="">Selecione o tipo de carga</option>
                     <option value="Carga Geral">Carga Geral</option>
                     <option value="Granel Sólido">Granel Sólido</option>
                     <option value="Granel Líquido">Granel Líquido</option>
@@ -167,8 +168,8 @@
                 </div>
                 <div class="campo">
                   <label for="eixos">Número de eixos</label>
-                  <select id="eixos">
-                    <option value="">Selecione o número de eixos</option>
+                    <select id="eixos" required>
+                      <option value="">Selecione o número de eixos</option>
                     <option value="2">2 eixos</option>
                     <option value="3">3 eixos</option>
                     <option value="4">4 eixos</option>
@@ -180,15 +181,15 @@
                 </div>
                 <div class="campo">
                   <label for="km">Distância <span>(km)</span></label>
-                  <input id="km" type="text" placeholder="Ex.: 250" inputmode="decimal" autocomplete="off" />
+                  <input id="km" type="text" placeholder="Ex.: 250" inputmode="decimal" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="combustivel">Preço do diesel <span>(R$/L)</span></label>
-                  <input id="combustivel" type="text" placeholder="Ex.: 6,20" inputmode="decimal" autocomplete="off" />
+                  <input id="combustivel" type="text" placeholder="Ex.: 6,20" inputmode="decimal" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="consumo">Consumo do veículo <span>(km/L)</span></label>
-                  <input id="consumo" type="text" placeholder="Ex.: 8,5" inputmode="decimal" autocomplete="off" />
+                  <input id="consumo" type="text" placeholder="Ex.: 8,5" inputmode="decimal" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="pedagio">Pedágios <span>(R$)</span></label>
@@ -200,14 +201,13 @@
                 </div>
                 <div class="campo">
                   <label for="valorCobrado">Valor cobrado pelo frete <span>(R$)</span></label>
-                  <input id="valorCobrado" type="text" placeholder="Ex.: 7.000,00" inputmode="decimal" autocomplete="off" />
+                  <input id="valorCobrado" type="text" placeholder="Ex.: 7.000,00" inputmode="decimal" autocomplete="off" required />
                 </div>
-              </div>
-
               <div class="acoes-formulario">
-                <button id="btn" type="button">Calcular entrega</button>
+                <button id="btn" type="submit">Calcular entrega</button>
                 <button id="salvar" class="sec" type="button">Salvar entrega</button>
               </div>
+              </form>
               <p class="ajuda-formulario">
                 O cálculo usa os valores informados acima. Confira se as despesas da viagem estão completas.
               </p>
