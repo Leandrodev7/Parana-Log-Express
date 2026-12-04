@@ -1,0 +1,10 @@
+# Lista permitida: somente os arquivos necessários ao site
+*
+!index.html
+!script.js
+!style.css
+!robots.txt
+!sitemap.xml
+!_headers
+!vendor/
+!vendor/**

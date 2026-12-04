@@ -29,6 +29,10 @@ function campo(id, valor) {
 }
 
 function gerarPix(valor) {
+  if (typeof valor !== "string" || !/^\d{1,10}\.\d{2}$/.test(valor)) {
+    throw new Error("Valor fora do formato aceito pelo campo 54 do PIX.");
+  }
+
   const merchantAccountInformation =
     campo("00", "BR.GOV.BCB.PIX") + campo("01", CHAVE);
 
@@ -142,6 +146,13 @@ function calcular() {
     return;
   }
 
+  const valorFormatado = valorCobrado.toFixed(2);
+
+  if (!/^\d{1,10}\.\d{2}$/.test(valorFormatado)) {
+    alert("O valor cobrado excede o limite aceito pelo QR Code PIX.");
+    return;
+  }
+
   const pedagioTotal = isNaN(pedagio) ? 0 : pedagio;
 
   const outrasDespesas = isNaN(outras) ? 0 : outras;
@@ -172,15 +183,14 @@ function calcular() {
     lucroElemento.classList.add("lucro-negativo");
   }
 
-  const valorFormatado = valorCobrado.toFixed(2);
-
   const payload = gerarPix(valorFormatado);
 
   pixElemento.innerText = payload;
 
-  qr.src =
-    "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
-    encodeURIComponent(payload);
+  const codigoQR = qrcode(0, "M");
+  codigoQR.addData(payload, "Byte");
+  codigoQR.make();
+  qr.src = codigoQR.createDataURL(4, 4);
 
   qr.removeAttribute("hidden");
   pixElemento.removeAttribute("hidden");
@@ -224,21 +234,104 @@ function calcular() {
   };
 }
 
+function validarEntrega(entrega) {
+  if (!entrega || typeof entrega !== "object" || Array.isArray(entrega)) {
+    throw new Error("Registro de entrega inválido.");
+  }
+
+  const camposTexto = [
+    "cliente", "origem", "destino", "veiculo", "tipoCarga", "eixos", "data",
+  ];
+  const camposNumericos = [
+    "km", "diesel", "consumo", "pedagio", "outras", "valorCobrado",
+    "valorEntrega", "custoCombustivel", "custoTotal", "lucro", "margem",
+  ];
+  const camposPermitidos = new Set([...camposTexto, ...camposNumericos]);
+
+  for (const campo of Object.keys(entrega)) {
+    if (!camposPermitidos.has(campo)) {
+      throw new Error("O backup contém campos não reconhecidos. Nenhum dado foi importado.");
+    }
+  }
+
+  const registro = {};
+
+  camposTexto.forEach((campo) => {
+    const valor = entrega[campo];
+    if (typeof valor !== "string" || valor.length > 500) {
+      throw new Error("Campo de texto ausente ou inválido no backup.");
+    }
+    registro[campo] = valor;
+  });
+
+  camposNumericos.forEach((campo) => {
+    const valor = entrega[campo];
+    if (valor !== undefined) {
+      if (typeof valor !== "number" || !Number.isFinite(valor)) {
+        throw new Error("Campo numérico inválido no backup.");
+      }
+      registro[campo] = valor;
+    }
+  });
+
+  const valorCobrado = registro.valorCobrado ?? registro.valorEntrega;
+  if (typeof valorCobrado !== "number" || !Number.isFinite(valorCobrado) || valorCobrado <= 0) {
+    throw new Error("Valor cobrado ausente ou inválido no backup.");
+  }
+
+  const camposNaoNegativos = [
+    "km", "diesel", "consumo", "pedagio", "outras",
+    "custoCombustivel", "custoTotal",
+  ];
+  camposNaoNegativos.forEach((campo) => {
+    if (typeof registro[campo] !== "number" || registro[campo] < 0) {
+      throw new Error("Valor numérico ausente ou inválido no backup.");
+    }
+  });
+
+  if (registro.km <= 0 || registro.diesel <= 0 || registro.consumo <= 0) {
+    throw new Error("Distância, preço do diesel e consumo devem ser maiores que zero.");
+  }
+
+  return registro;
+}
+
+function lerEntregas() {
+  const conteudo = localStorage.getItem("entregas");
+
+  if (conteudo === null) {
+    return [];
+  }
+
+  let dados;
+  try {
+    dados = JSON.parse(conteudo);
+  } catch (erro) {
+    throw new Error("O histórico salvo está corrompido. Os dados originais foram preservados.");
+  }
+
+  if (!Array.isArray(dados) || dados.length > 5000) {
+    throw new Error("O histórico salvo possui um formato inválido.");
+  }
+
+  return dados.map(validarEntrega);
+}
+
 function salvarEntrega() {
   if (!ultimaEntrega) {
     alert("Calcule uma entrega primeiro!");
     return;
   }
 
-  const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
-
-  entregasSalvas.push(ultimaEntrega);
-
-  localStorage.setItem("entregas", JSON.stringify(entregasSalvas));
-
-  alert("Entrega salva com sucesso!");
-
-  mostrarHistorico();
+  try {
+    const entregasSalvas = lerEntregas();
+    entregasSalvas.push(validarEntrega(ultimaEntrega));
+    localStorage.setItem("entregas", JSON.stringify(entregasSalvas));
+    alert("Entrega salva com sucesso!");
+    mostrarHistorico();
+  } catch (erro) {
+    alert(erro.message || "Não foi possível salvar a entrega. Verifique o espaço disponível no navegador.");
+  }
 }
 
 function cancelarEntrega(index) {
@@ -248,15 +341,20 @@ function cancelarEntrega(index) {
     return;
   }
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  try {
+    const entregas = lerEntregas();
 
-  entregas.splice(index, 1);
+    if (!Number.isInteger(index) || index < 0 || index >= entregas.length) {
+      throw new Error("A entrega selecionada não existe.");
+    }
 
-  localStorage.setItem("entregas", JSON.stringify(entregas));
-
-  mostrarHistorico();
-
-  alert("Entrega cancelada com sucesso!");
+    entregas.splice(index, 1);
+    localStorage.setItem("entregas", JSON.stringify(entregas));
+    mostrarHistorico();
+    alert("Entrega cancelada com sucesso!");
+  } catch (erro) {
+    alert(erro.message || "Não foi possível cancelar a entrega.");
+  }
 }
 
 function criarDetalhe(rotulo, valor) {
@@ -274,7 +372,15 @@ function criarDetalhe(rotulo, valor) {
 function mostrarHistorico() {
   const historico = document.getElementById("lista-entregas");
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  let entregas;
+  try {
+    entregas = lerEntregas();
+  } catch (erro) {
+    const falha = document.createElement("p");
+    falha.textContent = erro.message || "Não foi possível carregar o histórico.";
+    historico.replaceChildren(falha);
+    return;
+  }
 
   if (entregas.length === 0) {
     const vazio = document.createElement("p");
@@ -419,7 +525,14 @@ document.getElementById("copiar").addEventListener("click", async function () {
   }
 });
 function exportarBackup() {
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  let entregas;
+
+  try {
+    entregas = lerEntregas();
+  } catch (erro) {
+    alert(erro.message || "Não foi possível ler o histórico para exportação.");
+    return;
+  }
 
   if (entregas.length === 0) {
     alert("Não existem entregas para exportar.");
@@ -427,26 +540,18 @@ function exportarBackup() {
   }
 
   const dados = JSON.stringify(entregas, null, 2);
-
   const arquivo = new Blob([dados], { type: "application/json" });
-
   const url = URL.createObjectURL(arquivo);
-
   const link = document.createElement("a");
-
   const data = new Date().toISOString().slice(0, 10);
 
   link.href = url;
-
   link.download = `parana-log-backup-${data}.json`;
-
   link.click();
-
   URL.revokeObjectURL(url);
 
   alert("Backup exportado com sucesso!");
 }
-
 function selecionarBackup() {
   document.getElementById("arquivoBackup").click();
 }
@@ -458,35 +563,44 @@ function importarBackup(evento) {
     return;
   }
 
+  if (arquivo.size > 5 * 1024 * 1024) {
+    alert("O arquivo de backup excede o limite de 5 MB.");
+    evento.target.value = "";
+    return;
+  }
+
   const leitor = new FileReader();
 
   leitor.onload = function () {
     try {
-      const dados = JSON.parse(leitor.result);
+      const dadosBrutos = JSON.parse(leitor.result);
 
-      if (!Array.isArray(dados)) {
-        throw new Error("Formato inválido");
+      if (!Array.isArray(dadosBrutos) || dadosBrutos.length > 5000) {
+        throw new Error("O backup deve conter uma lista válida de até 5.000 entregas.");
       }
 
+      const dados = dadosBrutos.map(validarEntrega);
       const confirmou = confirm(
         "Deseja restaurar este backup? " +
           "As entregas atuais serão substituídas.",
       );
 
       if (!confirmou) {
-        evento.target.value = "";
         return;
       }
 
       localStorage.setItem("entregas", JSON.stringify(dados));
-
       mostrarHistorico();
-
       alert("Backup restaurado com sucesso!");
     } catch (erro) {
-      alert("Não foi possível importar o backup.");
+      alert(erro.message || "Não foi possível importar o backup.");
+    } finally {
+      evento.target.value = "";
     }
+  };
 
+  leitor.onerror = function () {
+    alert("Não foi possível ler o arquivo de backup.");
     evento.target.value = "";
   };
 
