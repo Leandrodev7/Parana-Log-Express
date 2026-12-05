@@ -93,7 +93,30 @@ function lerNumero(id) {
   return Number.isFinite(numero) ? numero : NaN;
 }
 
+function invalidarResultado() {
+  ultimaEntrega = null;
+
+  document.getElementById("valor").innerText = "R$ 0,00";
+  document.getElementById("custo").innerText = "R$ 0,00";
+  document.getElementById("lucro").innerText = "R$ 0,00";
+  document.getElementById("margem").innerText = "0%";
+  document
+    .getElementById("lucro")
+    .classList.remove("lucro-positivo", "lucro-negativo");
+
+  const qr = document.getElementById("qr");
+  qr.setAttribute("hidden", "");
+  qr.removeAttribute("src");
+
+  const pix = document.getElementById("pix");
+  pix.textContent = "";
+  pix.setAttribute("hidden", "");
+
+  document.getElementById("aviso").style.display = "";
+}
+
 function calcular() {
+  invalidarResultado();
   const km = lerNumero("km");
 
   const diesel = lerNumero("combustivel");
@@ -429,6 +452,11 @@ function iniciarNovaEntrega() {
 document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
 });
+
+const formularioEntrega = document.getElementById("form-entrega");
+
+formularioEntrega.addEventListener("input", invalidarResultado);
+formularioEntrega.addEventListener("change", invalidarResultado);
 
 document.getElementById("form-entrega").addEventListener("submit", (evento) => {
   evento.preventDefault();
