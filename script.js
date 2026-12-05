@@ -93,12 +93,37 @@ function lerNumero(id) {
   return Number.isFinite(numero) ? numero : NaN;
 }
 
+function limparResultado() {
+  document.getElementById("valor").innerText = "R$ 0,00";
+  document.getElementById("custo").innerText = "R$ 0,00";
+  document.getElementById("lucro").innerText = "R$ 0,00";
+  document.getElementById("margem").innerText = "0%";
+  document.getElementById("lucro").classList.remove("lucro-positivo", "lucro-negativo");
+  document.getElementById("detalhamento-custos").textContent = "";
+
+  const qr = document.getElementById("qr");
+  qr.setAttribute("hidden", "");
+  qr.removeAttribute("src");
+
+  const pix = document.getElementById("pix");
+  pix.textContent = "";
+  pix.setAttribute("hidden", "");
+
+  document.getElementById("aviso").style.display = "";
+}
+
 function calcular() {
   const km = lerNumero("km");
 
   const diesel = lerNumero("combustivel");
 
   const consumo = lerNumero("consumo");
+
+  const manutencaoKm = lerNumero("manutencaoKm");
+  const pneusKm = lerNumero("pneusKm");
+  const depreciacaoKm = lerNumero("depreciacaoKm");
+  const motorista = lerNumero("motorista");
+  const seguro = lerNumero("seguro");
 
   const pedagio = lerNumero("pedagio");
 
@@ -122,6 +147,9 @@ function calcular() {
   const qr = document.getElementById("qr");
 
   const aviso = document.getElementById("aviso");
+
+  ultimaEntrega = null;
+  limparResultado();
 
   const cliente = document.getElementById("cliente").value.trim();
 
@@ -148,6 +176,11 @@ function calcular() {
     diesel <= 0 ||
     isNaN(consumo) ||
     consumo <= 0 ||
+    isNaN(manutencaoKm) || manutencaoKm < 0 ||
+    isNaN(pneusKm) || pneusKm < 0 ||
+    isNaN(depreciacaoKm) || depreciacaoKm < 0 ||
+    isNaN(motorista) || motorista < 0 ||
+    isNaN(seguro) || seguro < 0 ||
     isNaN(valorCobrado) ||
     valorCobrado <= 0 ||
     (pedagioPreenchido && (isNaN(pedagio) || pedagio < 0)) ||
@@ -167,8 +200,19 @@ function calcular() {
   const litros = km / consumo;
 
   const custoCombustivel = litros * diesel;
+  const custoManutencao = km * manutencaoKm;
+  const custoPneus = km * pneusKm;
+  const custoDepreciacao = km * depreciacaoKm;
 
-  const custoTotal = custoCombustivel + pedagioTotal + outrasDespesas;
+  const custoTotal =
+    custoCombustivel +
+    custoManutencao +
+    custoPneus +
+    custoDepreciacao +
+    motorista +
+    seguro +
+    pedagioTotal +
+    outrasDespesas;
 
   const lucro = valorCobrado - custoTotal;
 
@@ -181,6 +225,17 @@ function calcular() {
   lucroElemento.innerText = formatarReais(lucro);
 
   margemElemento.innerText = margem.toFixed(2).replace(".", ",") + "%";
+
+  document.getElementById("detalhamento-custos").textContent =
+    "Combustível: " + formatarReais(custoCombustivel) +
+    " | Manutenção: " + formatarReais(custoManutencao) +
+    " | Pneus: " + formatarReais(custoPneus) +
+    " | Depreciação: " + formatarReais(custoDepreciacao) +
+    " | Motorista: " + formatarReais(motorista) +
+    " | Seguro/administrativo: " + formatarReais(seguro) +
+    " | Pedágios: " + formatarReais(pedagioTotal) +
+    " | Outras despesas: " + formatarReais(outrasDespesas) +
+    " | Custo por km: " + formatarReais(custoTotal / km) + "/km";
 
   lucroElemento.classList.remove("lucro-positivo", "lucro-negativo");
 
@@ -223,6 +278,12 @@ function calcular() {
     diesel: diesel,
 
     consumo: consumo,
+
+    manutencaoKm: manutencaoKm,
+    pneusKm: pneusKm,
+    depreciacaoKm: depreciacaoKm,
+    motorista: motorista,
+    seguro: seguro,
 
     pedagio: pedagioTotal,
 
@@ -358,6 +419,12 @@ function mostrarHistorico() {
       ),
       criarDetalhe("Distância", `${entrega.km || 0} km`),
       criarDetalhe("Diesel", `${formatarReais(diesel)}/L`),
+      criarDetalhe("Consumo", `${entrega.consumo || 0} km/L`),
+      criarDetalhe("Manutenção", `${formatarReais(Number(entrega.manutencaoKm) * Number(entrega.km))} (${entrega.manutencaoKm || 0}/km)`),
+      criarDetalhe("Pneus", `${formatarReais(Number(entrega.pneusKm) * Number(entrega.km))} (${entrega.pneusKm || 0}/km)`),
+      criarDetalhe("Depreciação", `${formatarReais(Number(entrega.depreciacaoKm) * Number(entrega.km))} (${entrega.depreciacaoKm || 0}/km)`),
+      criarDetalhe("Motorista e encargos", formatarReais(entrega.motorista || 0)),
+      criarDetalhe("Seguro/administrativo", formatarReais(entrega.seguro || 0)),
       criarDetalhe("Pedágio", formatarReais(pedagio)),
       criarDetalhe("Outras despesas", formatarReais(outras)),
       criarDetalhe("Valor cobrado", formatarReais(valorCobrado)),
@@ -397,6 +464,11 @@ function iniciarNovaEntrega() {
     "km",
     "combustivel",
     "consumo",
+    "manutencaoKm",
+    "pneusKm",
+    "depreciacaoKm",
+    "motorista",
+    "seguro",
     "pedagio",
     "outras",
     "valorCobrado",
@@ -410,6 +482,7 @@ function iniciarNovaEntrega() {
   document.getElementById("custo").innerText = "R$ 0,00";
   document.getElementById("lucro").innerText = "R$ 0,00";
   document.getElementById("margem").innerText = "0%";
+  document.getElementById("detalhamento-custos").textContent = "";
   document
     .getElementById("lucro")
     .classList.remove("lucro-positivo", "lucro-negativo");
@@ -428,6 +501,16 @@ function iniciarNovaEntrega() {
 
 document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
+});
+
+document.getElementById("form-entrega").addEventListener("input", () => {
+  ultimaEntrega = null;
+  limparResultado();
+});
+
+document.getElementById("form-entrega").addEventListener("change", () => {
+  ultimaEntrega = null;
+  limparResultado();
 });
 
 document.getElementById("form-entrega").addEventListener("submit", (evento) => {
