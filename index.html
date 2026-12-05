@@ -180,8 +180,8 @@
                   </select>
                 </div>
                 <div class="campo">
-                  <label for="km">Distância <span>(km)</span></label>
-                  <input id="km" type="text" placeholder="Ex.: 250" inputmode="decimal" autocomplete="off" required />
+                  <label for="km">Distância total percorrida <span>(km, ida + retorno)</span></label>
+                  <input id="km" type="text" placeholder="Ex.: 500" inputmode="decimal" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="combustivel">Preço do diesel <span>(R$/L)</span></label>
@@ -190,6 +190,26 @@
                 <div class="campo">
                   <label for="consumo">Consumo do veículo <span>(km/L)</span></label>
                   <input id="consumo" type="text" placeholder="Ex.: 8,5" inputmode="decimal" autocomplete="off" required />
+                </div>
+                <div class="campo">
+                  <label for="manutencaoKm">Manutenção e peças <span>(R$/km)</span></label>
+                  <input id="manutencaoKm" type="text" placeholder="Ex.: 0,35" inputmode="decimal" autocomplete="off" required />
+                </div>
+                <div class="campo">
+                  <label for="pneusKm">Pneus e recapagem <span>(R$/km)</span></label>
+                  <input id="pneusKm" type="text" placeholder="Ex.: 0,20" inputmode="decimal" autocomplete="off" required />
+                </div>
+                <div class="campo">
+                  <label for="depreciacaoKm">Depreciação do veículo <span>(R$/km)</span></label>
+                  <input id="depreciacaoKm" type="text" placeholder="Ex.: 0,45" inputmode="decimal" autocomplete="off" required />
+                </div>
+                <div class="campo">
+                  <label for="motorista">Motorista e encargos <span>(R$/viagem)</span></label>
+                  <input id="motorista" type="text" placeholder="Ex.: 350,00" inputmode="decimal" autocomplete="off" required />
+                </div>
+                <div class="campo">
+                  <label for="seguro">Seguro e custos administrativos <span>(R$/viagem)</span></label>
+                  <input id="seguro" type="text" placeholder="Ex.: 120,00" inputmode="decimal" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="pedagio">Pedágios <span>(R$)</span></label>
@@ -209,7 +229,7 @@
               </div>
               </form>
               <p class="ajuda-formulario">
-                O cálculo usa os valores informados acima. Confira se as despesas da viagem estão completas.
+                Informe a quilometragem total, incluindo o retorno. Os custos por km e por viagem devem refletir sua operação. Use 0 somente quando o custo realmente não se aplicar.
               </p>
             </section>
 
@@ -238,6 +258,7 @@
                   <h3 id="margem" aria-live="polite">0%</h3>
                 </div>
               </div>
+              <p id="detalhamento-custos" class="ajuda-formulario" aria-live="polite"></p>
             </section>
           </div>
 
