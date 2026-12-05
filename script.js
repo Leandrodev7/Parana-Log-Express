@@ -76,6 +76,7 @@ function lerNumero(id) {
 
   const ultimaVirgula = valor.lastIndexOf(",");
   const ultimoPonto = valor.lastIndexOf(".");
+  const campoInteiro = ["km", "pedagio", "outras", "valorCobrado"].includes(id);
 
   if (ultimaVirgula !== -1 && ultimoPonto !== -1) {
     valor =
@@ -83,7 +84,13 @@ function lerNumero(id) {
         ? valor.replace(/\./g, "").replace(",", ".")
         : valor.replace(/,/g, "");
   } else if (ultimaVirgula !== -1) {
-    valor = valor.replace(",", ".");
+    // Em campos de valores inteiros, "1,200" significa mil e duzentos.
+    // Em diesel e consumo, a vírgula continua sendo separador decimal.
+    if (campoInteiro && /^-?\d{1,3}(,\d{3})+$/.test(valor)) {
+      valor = valor.replace(/,/g, "");
+    } else {
+      valor = valor.replace(",", ".");
+    }
   } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(valor)) {
     valor = valor.replace(/\./g, "");
   }
