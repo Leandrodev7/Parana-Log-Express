@@ -276,6 +276,7 @@ function salvarEntrega() {
   entregasSalvas.push(ultimaEntrega);
 
   localStorage.setItem("entregas", JSON.stringify(entregasSalvas));
+  ultimaEntrega = null;
 
   alert("Entrega salva com sucesso!");
 
