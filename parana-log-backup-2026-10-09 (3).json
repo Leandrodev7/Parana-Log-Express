@@ -1,0 +1,40 @@
+[
+  {
+    "cliente": "Iguaçu",
+    "origem": "Curitiba",
+    "destino": "Santa catarina",
+    "veiculo": "Truck",
+    "tipoCarga": "Carga Geral",
+    "eixos": "6",
+    "km": 600,
+    "diesel": 6,
+    "consumo": 3,
+    "pedagio": 50,
+    "outras": 50,
+    "valorCobrado": 1700,
+    "custoCombustivel": 1200,
+    "custoTotal": 1300,
+    "lucro": 400,
+    "margem": 23.52941176470588,
+    "data": "07/10/2026, 22:08:01"
+  },
+  {
+    "cliente": "Joao Silva",
+    "origem": "Curitiba",
+    "destino": "Porto Alegre",
+    "veiculo": "Truck",
+    "tipoCarga": "Carga Geral",
+    "eixos": "3",
+    "km": 700,
+    "diesel": 6,
+    "consumo": 3,
+    "pedagio": 0,
+    "outras": 50,
+    "valorCobrado": 5000,
+    "custoCombustivel": 1400,
+    "custoTotal": 1450,
+    "lucro": 3550,
+    "margem": 71,
+    "data": "09/10/2026, 12:56:04"
+  }
+]
