@@ -15,31 +15,9 @@
     "lucro", "margem"
   ];
 
-  function validarBackup(dados) {
-    if (!Array.isArray(dados) || dados.length > LIMITE_ENTREGAS) return false;
-
-    return dados.every((item) => {
-      if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-
-      if (!CAMPOS_TEXTO.every((campo) =>
-        typeof item[campo] === "string" && item[campo].length <= LIMITE_TEXTO
-      )) return false;
-
-      if (!CAMPOS_NUMERO.every((campo) =>
-        typeof item[campo] === "number" &&
-        Number.isFinite(item[campo]) &&
-        Math.abs(item[campo]) <= LIMITE_NUMERO
-      )) return false;
-
-      return item.km > 0 &&
-        item.diesel > 0 &&
-        item.consumo > 0 &&
-        item.valorCobrado > 0 &&
-        item.pedagio >= 0 &&
-        item.outras >= 0 &&
-        item.custoCombustivel >= 0 &&
-        item.custoTotal >= 0;
-    });
+  function valoresCompatíveis(valor, esperado) {
+    const tolerancia = Math.max(0.01, Math.abs(esperado) * 1e-9);
+    return Math.abs(valor - esperado) <= tolerancia;
   }
 
   function calcularFrete(dados) {
@@ -65,13 +43,42 @@
     const custoTotal = custoCombustivel + opcionais[0] + opcionais[1];
     const lucro = dados.valorCobrado - custoTotal;
     const margem = (lucro / dados.valorCobrado) * 100;
+    const resultados = [litros, custoCombustivel, custoTotal, lucro, margem];
 
-    if (![litros, custoCombustivel, custoTotal, lucro, margem].every(Number.isFinite) ||
-        [litros, custoCombustivel, custoTotal, lucro, margem].some((valor) => Math.abs(valor) > LIMITE_NUMERO)) {
+    if (!resultados.every(Number.isFinite) ||
+        resultados.some((valor) => Math.abs(valor) > LIMITE_NUMERO)) {
       throw new RangeError("O resultado ultrapassa o limite numérico permitido.");
     }
 
     return { litros, custoCombustivel, custoTotal, lucro, margem };
+  }
+
+  function validarBackup(dados) {
+    if (!Array.isArray(dados) || dados.length > LIMITE_ENTREGAS) return false;
+
+    return dados.every((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+
+      if (!CAMPOS_TEXTO.every((campo) =>
+        typeof item[campo] === "string" && item[campo].length <= LIMITE_TEXTO
+      )) return false;
+
+      if (!CAMPOS_NUMERO.every((campo) =>
+        typeof item[campo] === "number" &&
+        Number.isFinite(item[campo]) &&
+        Math.abs(item[campo]) <= LIMITE_NUMERO
+      )) return false;
+
+      try {
+        const esperado = calcularFrete(item);
+        return valoresCompatíveis(item.custoCombustivel, esperado.custoCombustivel) &&
+          valoresCompatíveis(item.custoTotal, esperado.custoTotal) &&
+          valoresCompatíveis(item.lucro, esperado.lucro) &&
+          valoresCompatíveis(item.margem, esperado.margem);
+      } catch (erro) {
+        return false;
+      }
+    });
   }
 
   root.ParanaLogCore = Object.freeze({
