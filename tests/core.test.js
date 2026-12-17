@@ -3,9 +3,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
 
-const source = fs.readFileSync(new URL("../core.js", "file://" + __filename), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "..", "core.js"), "utf8");
 const sandbox = {};
 vm.runInNewContext(source, sandbox);
 const core = sandbox.ParanaLogCore;
@@ -87,6 +88,7 @@ test("rejeita backup malformado, campos inválidos e valores excessivos", () => 
   assert.equal(core.validarBackup({}), false);
   assert.equal(core.validarBackup([{ ...entregaValida(), lucro: "780" }]), false);
   assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "x".repeat(301) }]), false);
+  assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "<img>" }]), true);
   assert.equal(core.validarBackup([{ ...entregaValida(), km: 1e13 }]), false);
 });
 
