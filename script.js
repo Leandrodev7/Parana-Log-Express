@@ -474,9 +474,7 @@ function selecionarBackup() {
 function importarBackup(evento) {
   const arquivo = evento.target.files[0];
 
-  if (!arquivo) {
-    return;
-  }
+  if (!arquivo) return;
 
   if (arquivo.size > TAMANHO_MAXIMO_BACKUP) {
     alert("O arquivo excede o limite de 2 MB.");
@@ -485,6 +483,11 @@ function importarBackup(evento) {
   }
 
   const leitor = new FileReader();
+
+  leitor.onerror = function () {
+    alert("Não foi possível ler o arquivo selecionado.");
+    evento.target.value = "";
+  };
 
   leitor.onload = function () {
     try {
@@ -499,28 +502,19 @@ function importarBackup(evento) {
           "As entregas atuais serão substituídas.",
       );
 
-      if (!confirmou) {
-        evento.target.value = "";
-        return;
-      }
+      if (!confirmou) return;
 
       if (!gravarEntregas(dados)) return;
 
-mostrarHistorico();
-
-
       ultimaEntrega = null;
+      invalidarResultado();
+      mostrarHistorico();
       alert("Backup restaurado com sucesso!");
     } catch (erro) {
-      alert("Não foi possível importar o backup.");
+      alert("Não foi possível importar o backup. Confira o formato do arquivo.");
+    } finally {
+      evento.target.value = "";
     }
-
-    leitor.onerror = function () {
-    alert("Não foi possível ler o arquivo selecionado.");
-    evento.target.value = "";
-  };
-
-  evento.target.value = "";
   };
 
   leitor.readAsText(arquivo);
