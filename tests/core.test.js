@@ -80,7 +80,7 @@ test("rejeita despesas negativas e valores não finitos", () => {
   }));
 });
 
-test("aceita backup com estrutura válida", () => {
+test("aceita backup com estrutura e cálculos consistentes", () => {
   assert.equal(core.validarBackup([entregaValida()]), true);
 });
 
@@ -90,6 +90,17 @@ test("rejeita backup malformado, campos inválidos e valores excessivos", () => 
   assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "x".repeat(301) }]), false);
   assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "<img>" }]), true);
   assert.equal(core.validarBackup([{ ...entregaValida(), km: 1e13 }]), false);
+});
+
+test("rejeita backup com lucro, margem ou custos adulterados", () => {
+  for (const alteracao of [
+    { custoCombustivel: 500 },
+    { custoTotal: 600 },
+    { lucro: 900 },
+    { margem: 60 }
+  ]) {
+    assert.equal(core.validarBackup([{ ...entregaValida(), ...alteracao }]), false);
+  }
 });
 
 test("respeita limite de 5.000 registros", () => {
