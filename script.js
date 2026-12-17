@@ -17,7 +17,7 @@ function lerEntregas() {
 
 function gravarEntregas(entregas) {
   try {
-    if (!gravarEntregas(entregas)) return;
+    localStorage.setItem("entregas", JSON.stringify(entregas));
     return true;
   } catch (erro) {
     alert("Não foi possível salvar os dados neste navegador. Exporte um backup ou libere espaço.");
