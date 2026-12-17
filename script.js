@@ -8,10 +8,10 @@ function lerEntregas() {
     const bruto = localStorage.getItem("entregas");
     if (!bruto) return [];
     const dados = JSON.parse(bruto);
-    return validarBackup(dados) ? dados : [];
+    return validarBackup(dados) ? dados : null;
   } catch (erro) {
     console.error("Não foi possível ler o histórico local.");
-    return [];
+    return null;
   }
 }
 
@@ -133,11 +133,17 @@ function calcular() {
 
   if (
     !cliente ||
+    cliente.length > 300 ||
     !veiculo ||
+    veiculo.length > 300 ||
     !origem ||
+    origem.length > 300 ||
     !destino ||
+    destino.length > 300 ||
     !tipoCarga ||
+    tipoCarga.length > 300 ||
     !eixos ||
+    eixos.length > 300 ||
     isNaN(km) ||
     km <= 0 ||
     isNaN(diesel) ||
@@ -240,6 +246,11 @@ function salvarEntrega() {
 
   const entregasSalvas = lerEntregas();
 
+  if (!Array.isArray(entregasSalvas)) {
+    alert("O histórico está inválido. Importe um backup válido antes de salvar novos dados.");
+    return;
+  }
+
   if (entregasSalvas.length >= LIMITE_ENTREGAS) {
     alert("O histórico atingiu o limite de 5.000 entregas. Exporte um backup antes de continuar.");
     return;
@@ -277,6 +288,11 @@ function cancelarEntrega(index) {
 
   const entregas = lerEntregas();
 
+  if (!Array.isArray(entregas) || !Number.isInteger(index) || index < 0 || index >= entregas.length) {
+    alert("Não foi possível localizar esta entrega no histórico.");
+    return;
+  }
+
   entregas.splice(index, 1);
 
   if (!gravarEntregas(entregas)) return;
@@ -302,6 +318,13 @@ function mostrarHistorico() {
   const historico = document.getElementById("lista-entregas");
 
   const entregas = lerEntregas();
+
+  if (!Array.isArray(entregas)) {
+    const aviso = document.createElement("p");
+    aviso.textContent = "Histórico inválido. Importe um backup válido para restaurar os registros.";
+    historico.replaceChildren(aviso);
+    return;
+  }
 
   if (entregas.length === 0) {
     const vazio = document.createElement("p");
@@ -439,6 +462,11 @@ document.getElementById("salvar").addEventListener("click", salvarEntrega);
 
 function exportarBackup() {
   const entregas = lerEntregas();
+
+  if (!Array.isArray(entregas)) {
+    alert("O histórico está inválido. Importe um backup válido antes de exportar.");
+    return;
+  }
 
   if (entregas.length === 0) {
     alert("Não existem entregas para exportar.");
