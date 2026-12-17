@@ -86,7 +86,7 @@ test("aceita backup com estrutura válida", () => {
 test("rejeita backup malformado, campos inválidos e valores excessivos", () => {
   assert.equal(core.validarBackup({}), false);
   assert.equal(core.validarBackup([{ ...entregaValida(), lucro: "780" }]), false);
-  assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "<img>" }]), true);
+  assert.equal(core.validarBackup([{ ...entregaValida(), cliente: "x".repeat(301) }]), false);
   assert.equal(core.validarBackup([{ ...entregaValida(), km: 1e13 }]), false);
 });
 
