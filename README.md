@@ -1,5 +1,7 @@
 # Paraná Log Express
 
+![Validação automatizada](https://github.com/Leandrodev7/Parana-Log-Express/actions/workflows/validacao.yml/badge.svg)
+
 Ferramenta web local para estimar custos de frete e organizar registros de entregas.
 
 ## Funcionalidades
