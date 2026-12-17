@@ -31,16 +31,7 @@ function gravarEntregas(entregas) {
 }
 
 function validarBackup(dados) {
-  const camposTexto = ["cliente", "origem", "destino", "veiculo", "tipoCarga", "eixos", "data"];
-  const camposNumero = ["km", "diesel", "consumo", "pedagio", "outras", "valorCobrado", "custoCombustivel", "custoTotal", "lucro", "margem"];
-  if (!Array.isArray(dados) || dados.length > LIMITE_ENTREGAS) return false;
-  return dados.every((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-    if (!camposTexto.every((campo) => typeof item[campo] === "string" && item[campo].length <= 300)) return false;
-    if (!camposNumero.every((campo) => typeof item[campo] === "number" && Number.isFinite(item[campo]) && Math.abs(item[campo]) <= 1e12)) return false;
-    return item.km > 0 && item.diesel > 0 && item.consumo > 0 && item.valorCobrado > 0 &&
-      item.pedagio >= 0 && item.outras >= 0 && item.custoCombustivel >= 0 && item.custoTotal >= 0;
-  });
+  return window.ParanaLogCore.validarBackup(dados);
 }
 
 
@@ -169,15 +160,23 @@ function calcular() {
 
   const outrasDespesas = isNaN(outras) ? 0 : outras;
 
-  const litros = km / consumo;
+  let resultado;
 
-  const custoCombustivel = litros * diesel;
+  try {
+    resultado = window.ParanaLogCore.calcularFrete({
+      km,
+      diesel,
+      consumo,
+      pedagio: pedagioTotal,
+      outras: outrasDespesas,
+      valorCobrado
+    });
+  } catch (erro) {
+    alert(erro.message || "Não foi possível calcular esta entrega.");
+    return;
+  }
 
-  const custoTotal = custoCombustivel + pedagioTotal + outrasDespesas;
-
-  const lucro = valorCobrado - custoTotal;
-
-  const margem = valorCobrado > 0 ? (lucro / valorCobrado) * 100 : 0;
+  const { custoCombustivel, custoTotal, lucro, margem } = resultado;
 
   valorElemento.innerText = formatarReais(valorCobrado);
 
