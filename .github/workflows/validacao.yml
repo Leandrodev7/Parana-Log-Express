@@ -31,4 +31,5 @@ jobs:
         run: |
           ! grep -Eq 'BR\\.GOV\\.BCB\\.PIX|api\\.qrserver\\.com|gerarPix|const CHAVE' script.js
           ! grep -q 'qrserver.com' index.html
+          ! grep -Eq 'qr-box|pix-selo|#qr|#pix|#aviso' style.css
           ! grep -Eq 'cloud\\.umami\\.is|data-website-id' index.html
