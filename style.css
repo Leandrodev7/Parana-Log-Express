@@ -915,9 +915,6 @@ h2 {
     grid-column: auto;
   }
 
-  .qr-box {
-    min-height: 176px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
