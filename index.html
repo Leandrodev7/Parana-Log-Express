@@ -244,20 +244,14 @@
           <aside class="coluna-lateral">
             <section class="painel painel-pix" id="pagamento" aria-labelledby="titulo-pix">
               <div class="painel-cabecalho">
-                <div>
-                  <h2 id="titulo-pix">PIX</h2>
-                </div>
-                <span class="pix-selo" aria-hidden="true">PIX</span>
+                <div><h2 id="titulo-pix">Pagamento</h2></div>
               </div>
               <p class="texto-apoio">
-                Calcule o frete para gerar o código e o QR Code do pagamento.
+                A geração de PIX foi desativada nesta versão para não expor chave ou dados do recebedor no código público nem enviar informações de pagamento a serviços externos.
               </p>
-              <div class="qr-box">
-                <img id="qr" alt="QR Code para pagamento PIX" hidden />
-                <span id="aviso">O QR Code aparecerá aqui</span>
-              </div>
-              <div id="pix" aria-label="Código PIX" hidden></div>
-              <button id="copiar" class="sec botao-copiar" type="button">Copiar código PIX</button>
+              <p class="texto-apoio">
+                Para habilitar pagamentos com segurança, será necessária uma integração de backend com credenciais protegidas.
+              </p>
             </section>
 
             <section class="painel painel-historico" id="historico" aria-labelledby="titulo-historico">
