@@ -18,8 +18,14 @@ jobs:
         with:
           node-version: 22
       - name: Verificar sintaxe JavaScript
-        run: node --check script.js
-      - name: Verificar ausência da integração PIX insegura
+        run: |
+          node --check core.js
+          node --check script.js
+          node --check tests/core.test.js
+      - name: Executar testes unitários
+        run: node --test tests/core.test.js
+      - name: Verificar remoção da integração PIX e rastreador
         run: |
           ! grep -Eq 'BR\.GOV\.BCB\.PIX|api\.qrserver\.com|gerarPix|const CHAVE' script.js
           ! grep -q 'qrserver.com' index.html
+          ! grep -Eq 'cloud\.umami\.is|data-website-id' index.html
