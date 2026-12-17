@@ -1,0 +1,6 @@
+# Arquivos de desenvolvimento e documentação que não precisam ser públicos
+.github/
+tests/
+README.md
+wrangler.jsonc
+.assetsignore
