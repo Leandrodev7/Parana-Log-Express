@@ -1,53 +1,41 @@
-const CHAVE = "+5541998128497";
-const NOME = "Leandro Massuquetto";
-const CIDADE = "CURITIBA";
-
 let ultimaEntrega = null;
 
-function crc16(str) {
-  let crc = 0xffff;
+const LIMITE_ENTREGAS = 5000;
+const TAMANHO_MAXIMO_BACKUP = 2 * 1024 * 1024;
 
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) << 8;
-
-    for (let j = 0; j < 8; j++) {
-      if (crc & 0x8000) {
-        crc = (crc << 1) ^ 0x1021;
-      } else {
-        crc <<= 1;
-      }
-
-      crc &= 0xffff;
-    }
+function lerEntregas() {
+  try {
+    const bruto = localStorage.getItem("entregas");
+    if (!bruto) return [];
+    const dados = JSON.parse(bruto);
+    return Array.isArray(dados) ? dados.slice(0, LIMITE_ENTREGAS) : [];
+  } catch (erro) {
+    console.error("Não foi possível ler o histórico local.");
+    return [];
   }
-
-  return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-function campo(id, valor) {
-  return id + String(valor.length).padStart(2, "0") + valor;
+function gravarEntregas(entregas) {
+  try {
+    if (!gravarEntregas(entregas)) return;
+    return true;
+  } catch (erro) {
+    alert("Não foi possível salvar os dados neste navegador. Exporte um backup ou libere espaço.");
+    return false;
+  }
 }
 
-function gerarPix(valor) {
-  const merchantAccountInformation =
-    campo("00", "BR.GOV.BCB.PIX") + campo("01", CHAVE);
-
-  let payload =
-    campo("00", "01") +
-    campo("26", merchantAccountInformation) +
-    campo("52", "0000") +
-    campo("53", "986") +
-    campo("54", valor) +
-    campo("58", "BR") +
-    campo("59", NOME) +
-    campo("60", CIDADE) +
-    campo("62", campo("05", "***")) +
-    "6304";
-
-  payload += crc16(payload);
-
-  return payload;
+function validarBackup(dados) {
+  const camposTexto = ["cliente", "origem", "destino", "veiculo", "tipoCarga", "eixos", "data"];
+  const camposNumero = ["km", "diesel", "consumo", "pedagio", "outras", "valorCobrado", "custoCombustivel", "custoTotal", "lucro", "margem"];
+  if (!Array.isArray(dados) || dados.length > LIMITE_ENTREGAS) return false;
+  return dados.every((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (!camposTexto.every((campo) => typeof item[campo] === "string" && item[campo].length <= 300)) return false;
+    return camposNumero.every((campo) => typeof item[campo] === "number" && Number.isFinite(item[campo]));
+  });
 }
+
 
 function formatarReais(valor) {
   const numero = Number(valor);
@@ -104,15 +92,6 @@ function invalidarResultado() {
     .getElementById("lucro")
     .classList.remove("lucro-positivo", "lucro-negativo");
 
-  const qr = document.getElementById("qr");
-  qr.setAttribute("hidden", "");
-  qr.removeAttribute("src");
-
-  const pix = document.getElementById("pix");
-  pix.textContent = "";
-  pix.setAttribute("hidden", "");
-
-  document.getElementById("aviso").style.display = "";
 }
 
 function calcular() {
@@ -140,9 +119,6 @@ function calcular() {
 
   const margemElemento = document.getElementById("margem");
 
-  const pixElemento = document.getElementById("pix");
-
-  const qr = document.getElementById("qr");
 
   const aviso = document.getElementById("aviso");
 
@@ -213,20 +189,6 @@ function calcular() {
     lucroElemento.classList.add("lucro-negativo");
   }
 
-  const valorFormatado = valorCobrado.toFixed(2);
-
-  const payload = gerarPix(valorFormatado);
-
-  pixElemento.innerText = payload;
-
-  qr.src =
-    "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
-    encodeURIComponent(payload);
-
-  qr.removeAttribute("hidden");
-  pixElemento.removeAttribute("hidden");
-
-  aviso.style.display = "none";
 
   ultimaEntrega = {
     cliente: document.getElementById("cliente").value,
@@ -271,11 +233,11 @@ function salvarEntrega() {
     return;
   }
 
-  const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregasSalvas = lerEntregas();
 
   entregasSalvas.push(ultimaEntrega);
 
-  localStorage.setItem("entregas", JSON.stringify(entregasSalvas));
+  if (!gravarEntregas(entregasSalvas)) return;
 
   alert("Entrega salva com sucesso!");
 
@@ -437,15 +399,6 @@ function iniciarNovaEntrega() {
     .getElementById("lucro")
     .classList.remove("lucro-positivo", "lucro-negativo");
 
-  const qr = document.getElementById("qr");
-  qr.setAttribute("hidden", "");
-  qr.removeAttribute("src");
-
-  const pix = document.getElementById("pix");
-  pix.textContent = "";
-  pix.setAttribute("hidden", "");
-
-  document.getElementById("aviso").style.display = "";
   ultimaEntrega = null;
 }
 
@@ -453,26 +406,13 @@ document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
 });
 
-document.getElementById("btn").addEventListener("click", calcular);
+document.getElementById("form-entrega").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  calcular();
+});
 
 document.getElementById("salvar").addEventListener("click", salvarEntrega);
 
-document.getElementById("copiar").addEventListener("click", async function () {
-  const textoPix = document.getElementById("pix").innerText;
-
-  if (textoPix.length < 10) {
-    alert("Calcule primeiro!");
-    return;
-  }
-
-  try {
-    await navigator.clipboard.writeText(textoPix);
-
-    alert("PIX copiado!");
-  } catch (erro) {
-    alert("Não foi possível copiar automaticamente.");
-  }
-});
 function exportarBackup() {
   const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
 
@@ -513,13 +453,19 @@ function importarBackup(evento) {
     return;
   }
 
+  if (arquivo.size > TAMANHO_MAXIMO_BACKUP) {
+    alert("O arquivo excede o limite de 2 MB.");
+    evento.target.value = "";
+    return;
+  }
+
   const leitor = new FileReader();
 
   leitor.onload = function () {
     try {
       const dados = JSON.parse(leitor.result);
 
-      if (!Array.isArray(dados)) {
+      if (!validarBackup(dados)) {
         throw new Error("Formato inválido");
       }
 
@@ -533,7 +479,7 @@ function importarBackup(evento) {
         return;
       }
 
-      localStorage.setItem("entregas", JSON.stringify(dados));
+      if (!gravarEntregas(dados)) return;
 
 mostrarHistorico();
 
@@ -543,6 +489,7 @@ if (entregasSalvas.length > 0) {
   ultimaEntrega = entregasSalvas[entregasSalvas.length - 1];
 }
 
+      ultimaEntrega = null;
       alert("Backup restaurado com sucesso!");
     } catch (erro) {
       alert("Não foi possível importar o backup.");
