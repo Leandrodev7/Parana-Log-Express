@@ -8,7 +8,7 @@ function lerEntregas() {
     const bruto = localStorage.getItem("entregas");
     if (!bruto) return [];
     const dados = JSON.parse(bruto);
-    return Array.isArray(dados) ? dados.slice(0, LIMITE_ENTREGAS) : [];
+    return validarBackup(dados) ? dados : [];
   } catch (erro) {
     console.error("Não foi possível ler o histórico local.");
     return [];
@@ -17,7 +17,7 @@ function lerEntregas() {
 
 function gravarEntregas(entregas) {
   try {
-    localStorage.setItem("entregas", JSON.stringify(entregas));
+    if (!gravarEntregas(entregas)) return;
     return true;
   } catch (erro) {
     alert("Não foi possível salvar os dados neste navegador. Exporte um backup ou libere espaço.");
@@ -120,7 +120,6 @@ function calcular() {
   const margemElemento = document.getElementById("margem");
 
 
-  const aviso = document.getElementById("aviso");
 
   const cliente = document.getElementById("cliente").value.trim();
 
@@ -265,7 +264,7 @@ function cancelarEntrega(index) {
     return;
   }
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregas = lerEntregas();
 
   entregas.splice(index, 1);
 
@@ -437,7 +436,7 @@ function exportarBackup() {
 
   link.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   alert("Backup exportado com sucesso!");
 }
@@ -483,11 +482,6 @@ function importarBackup(evento) {
 
 mostrarHistorico();
 
-const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
-
-if (entregasSalvas.length > 0) {
-  ultimaEntrega = entregasSalvas[entregasSalvas.length - 1];
-}
 
       ultimaEntrega = null;
       alert("Backup restaurado com sucesso!");
