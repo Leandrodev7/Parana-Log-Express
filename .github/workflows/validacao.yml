@@ -1,0 +1,25 @@
+name: Validacao
+
+on:
+  push:
+    branches:
+      - main
+      - fix/security-and-reliability
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe JavaScript
+        run: node --check script.js
+      - name: Verificar ausência da integração PIX insegura
+        run: |
+          ! grep -Eq 'BR\.GOV\.BCB\.PIX|api\.qrserver\.com|gerarPix|const CHAVE' script.js
+          ! grep -q 'qrserver.com' index.html
