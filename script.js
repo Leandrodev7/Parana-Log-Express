@@ -17,7 +17,7 @@ function lerEntregas() {
 
 function gravarEntregas(entregas) {
   try {
-    if (!gravarEntregas(entregas)) return;
+    localStorage.setItem("entregas", JSON.stringify(entregas));
     return true;
   } catch (erro) {
     alert("Não foi possível salvar os dados neste navegador. Exporte um backup ou libere espaço.");
@@ -268,7 +268,7 @@ function cancelarEntrega(index) {
 
   entregas.splice(index, 1);
 
-  localStorage.setItem("entregas", JSON.stringify(entregas));
+  if (!gravarEntregas(entregas)) return;
 
   mostrarHistorico();
 
@@ -290,7 +290,7 @@ function criarDetalhe(rotulo, valor) {
 function mostrarHistorico() {
   const historico = document.getElementById("lista-entregas");
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregas = lerEntregas();
 
   if (entregas.length === 0) {
     const vazio = document.createElement("p");
@@ -413,7 +413,7 @@ document.getElementById("form-entrega").addEventListener("submit", (evento) => {
 document.getElementById("salvar").addEventListener("click", salvarEntrega);
 
 function exportarBackup() {
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregas = lerEntregas();
 
   if (entregas.length === 0) {
     alert("Não existem entregas para exportar.");
