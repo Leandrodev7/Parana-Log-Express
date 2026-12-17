@@ -1,53 +1,39 @@
-const CHAVE = "+5541998128497";
-const NOME = "Leandro Massuquetto";
-const CIDADE = "CURITIBA";
-
 let ultimaEntrega = null;
 
-function crc16(str) {
-  let crc = 0xffff;
+const LIMITE_ENTREGAS = 5000;
+const TAMANHO_MAXIMO_BACKUP = 2 * 1024 * 1024;
 
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) << 8;
+function lerEntregas() {
+  try {
+    const bruto = localStorage.getItem("entregas");
+    if (!bruto) return [];
+    const dados = JSON.parse(bruto);
+    return validarBackup(dados) ? dados : null;
+  } catch (erro) {
+    console.error("Não foi possível ler o histórico local.");
+    return null;
+  }
+}
 
-    for (let j = 0; j < 8; j++) {
-      if (crc & 0x8000) {
-        crc = (crc << 1) ^ 0x1021;
-      } else {
-        crc <<= 1;
-      }
-
-      crc &= 0xffff;
-    }
+function gravarEntregas(entregas) {
+  if (!validarBackup(entregas)) {
+    alert("Os dados do histórico estão inválidos ou excedem o limite permitido.");
+    return false;
   }
 
-  return crc.toString(16).toUpperCase().padStart(4, "0");
+  try {
+    localStorage.setItem("entregas", JSON.stringify(entregas));
+    return true;
+  } catch (erro) {
+    alert("Não foi possível salvar os dados neste navegador. Exporte um backup ou libere espaço.");
+    return false;
+  }
 }
 
-function campo(id, valor) {
-  return id + String(valor.length).padStart(2, "0") + valor;
+function validarBackup(dados) {
+  return window.ParanaLogCore.validarBackup(dados);
 }
 
-function gerarPix(valor) {
-  const merchantAccountInformation =
-    campo("00", "BR.GOV.BCB.PIX") + campo("01", CHAVE);
-
-  let payload =
-    campo("00", "01") +
-    campo("26", merchantAccountInformation) +
-    campo("52", "0000") +
-    campo("53", "986") +
-    campo("54", valor) +
-    campo("58", "BR") +
-    campo("59", NOME) +
-    campo("60", CIDADE) +
-    campo("62", campo("05", "***")) +
-    "6304";
-
-  payload += crc16(payload);
-
-  return payload;
-}
 
 function formatarReais(valor) {
   const numero = Number(valor);
@@ -104,15 +90,6 @@ function invalidarResultado() {
     .getElementById("lucro")
     .classList.remove("lucro-positivo", "lucro-negativo");
 
-  const qr = document.getElementById("qr");
-  qr.setAttribute("hidden", "");
-  qr.removeAttribute("src");
-
-  const pix = document.getElementById("pix");
-  pix.textContent = "";
-  pix.setAttribute("hidden", "");
-
-  document.getElementById("aviso").style.display = "";
 }
 
 function calcular() {
@@ -140,11 +117,7 @@ function calcular() {
 
   const margemElemento = document.getElementById("margem");
 
-  const pixElemento = document.getElementById("pix");
 
-  const qr = document.getElementById("qr");
-
-  const aviso = document.getElementById("aviso");
 
   const cliente = document.getElementById("cliente").value.trim();
 
@@ -160,11 +133,17 @@ function calcular() {
 
   if (
     !cliente ||
+    cliente.length > 300 ||
     !veiculo ||
+    veiculo.length > 300 ||
     !origem ||
+    origem.length > 300 ||
     !destino ||
+    destino.length > 300 ||
     !tipoCarga ||
+    tipoCarga.length > 300 ||
     !eixos ||
+    eixos.length > 300 ||
     isNaN(km) ||
     km <= 0 ||
     isNaN(diesel) ||
@@ -187,15 +166,23 @@ function calcular() {
 
   const outrasDespesas = isNaN(outras) ? 0 : outras;
 
-  const litros = km / consumo;
+  let resultado;
 
-  const custoCombustivel = litros * diesel;
+  try {
+    resultado = window.ParanaLogCore.calcularFrete({
+      km,
+      diesel,
+      consumo,
+      pedagio: pedagioTotal,
+      outras: outrasDespesas,
+      valorCobrado
+    });
+  } catch (erro) {
+    alert(erro.message || "Não foi possível calcular esta entrega.");
+    return;
+  }
 
-  const custoTotal = custoCombustivel + pedagioTotal + outrasDespesas;
-
-  const lucro = valorCobrado - custoTotal;
-
-  const margem = valorCobrado > 0 ? (lucro / valorCobrado) * 100 : 0;
+  const { custoCombustivel, custoTotal, lucro, margem } = resultado;
 
   valorElemento.innerText = formatarReais(valorCobrado);
 
@@ -213,20 +200,6 @@ function calcular() {
     lucroElemento.classList.add("lucro-negativo");
   }
 
-  const valorFormatado = valorCobrado.toFixed(2);
-
-  const payload = gerarPix(valorFormatado);
-
-  pixElemento.innerText = payload;
-
-  qr.src =
-    "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
-    encodeURIComponent(payload);
-
-  qr.removeAttribute("hidden");
-  pixElemento.removeAttribute("hidden");
-
-  aviso.style.display = "none";
 
   ultimaEntrega = {
     cliente: document.getElementById("cliente").value,
@@ -271,11 +244,21 @@ function salvarEntrega() {
     return;
   }
 
-  const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregasSalvas = lerEntregas();
+
+  if (!Array.isArray(entregasSalvas)) {
+    alert("O histórico está inválido. Importe um backup válido antes de salvar novos dados.");
+    return;
+  }
+
+  if (entregasSalvas.length >= LIMITE_ENTREGAS) {
+    alert("O histórico atingiu o limite de 5.000 entregas. Exporte um backup antes de continuar.");
+    return;
+  }
 
   entregasSalvas.push(ultimaEntrega);
 
-  localStorage.setItem("entregas", JSON.stringify(entregasSalvas));
+  if (!gravarEntregas(entregasSalvas)) return;
 
   alert("Entrega salva com sucesso!");
 
@@ -303,11 +286,16 @@ function cancelarEntrega(index) {
     return;
   }
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregas = lerEntregas();
+
+  if (!Array.isArray(entregas) || !Number.isInteger(index) || index < 0 || index >= entregas.length) {
+    alert("Não foi possível localizar esta entrega no histórico.");
+    return;
+  }
 
   entregas.splice(index, 1);
 
-  localStorage.setItem("entregas", JSON.stringify(entregas));
+  if (!gravarEntregas(entregas)) return;
 
   mostrarHistorico();
 
@@ -329,7 +317,14 @@ function criarDetalhe(rotulo, valor) {
 function mostrarHistorico() {
   const historico = document.getElementById("lista-entregas");
 
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+  const entregas = lerEntregas();
+
+  if (!Array.isArray(entregas)) {
+    const aviso = document.createElement("p");
+    aviso.textContent = "Histórico inválido. Importe um backup válido para restaurar os registros.";
+    historico.replaceChildren(aviso);
+    return;
+  }
 
   if (entregas.length === 0) {
     const vazio = document.createElement("p");
@@ -437,15 +432,6 @@ function iniciarNovaEntrega() {
     .getElementById("lucro")
     .classList.remove("lucro-positivo", "lucro-negativo");
 
-  const qr = document.getElementById("qr");
-  qr.setAttribute("hidden", "");
-  qr.removeAttribute("src");
-
-  const pix = document.getElementById("pix");
-  pix.textContent = "";
-  pix.setAttribute("hidden", "");
-
-  document.getElementById("aviso").style.display = "";
   ultimaEntrega = null;
 }
 
@@ -453,28 +439,34 @@ document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
 });
 
-document.getElementById("btn").addEventListener("click", calcular);
+const formularioEntrega = document.getElementById("form-entrega");
+
+formularioEntrega.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  calcular();
+});
+
+formularioEntrega.addEventListener("input", (evento) => {
+  if (evento.target.matches("input, select")) {
+    invalidarResultado();
+  }
+});
+
+formularioEntrega.addEventListener("change", (evento) => {
+  if (evento.target.matches("input, select")) {
+    invalidarResultado();
+  }
+});
 
 document.getElementById("salvar").addEventListener("click", salvarEntrega);
 
-document.getElementById("copiar").addEventListener("click", async function () {
-  const textoPix = document.getElementById("pix").innerText;
+function exportarBackup() {
+  const entregas = lerEntregas();
 
-  if (textoPix.length < 10) {
-    alert("Calcule primeiro!");
+  if (!Array.isArray(entregas)) {
+    alert("O histórico está inválido. Importe um backup válido antes de exportar.");
     return;
   }
-
-  try {
-    await navigator.clipboard.writeText(textoPix);
-
-    alert("PIX copiado!");
-  } catch (erro) {
-    alert("Não foi possível copiar automaticamente.");
-  }
-});
-function exportarBackup() {
-  const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
 
   if (entregas.length === 0) {
     alert("Não existem entregas para exportar.");
@@ -497,7 +489,7 @@ function exportarBackup() {
 
   link.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 
   alert("Backup exportado com sucesso!");
 }
@@ -509,17 +501,26 @@ function selecionarBackup() {
 function importarBackup(evento) {
   const arquivo = evento.target.files[0];
 
-  if (!arquivo) {
+  if (!arquivo) return;
+
+  if (arquivo.size > TAMANHO_MAXIMO_BACKUP) {
+    alert("O arquivo excede o limite de 2 MB.");
+    evento.target.value = "";
     return;
   }
 
   const leitor = new FileReader();
 
+  leitor.onerror = function () {
+    alert("Não foi possível ler o arquivo selecionado.");
+    evento.target.value = "";
+  };
+
   leitor.onload = function () {
     try {
       const dados = JSON.parse(leitor.result);
 
-      if (!Array.isArray(dados)) {
+      if (!validarBackup(dados)) {
         throw new Error("Formato inválido");
       }
 
@@ -528,27 +529,19 @@ function importarBackup(evento) {
           "As entregas atuais serão substituídas.",
       );
 
-      if (!confirmou) {
-        evento.target.value = "";
-        return;
-      }
+      if (!confirmou) return;
 
-      localStorage.setItem("entregas", JSON.stringify(dados));
+      if (!gravarEntregas(dados)) return;
 
-mostrarHistorico();
-
-const entregasSalvas = JSON.parse(localStorage.getItem("entregas")) || [];
-
-if (entregasSalvas.length > 0) {
-  ultimaEntrega = entregasSalvas[entregasSalvas.length - 1];
-}
-
+      ultimaEntrega = null;
+      invalidarResultado();
+      mostrarHistorico();
       alert("Backup restaurado com sucesso!");
     } catch (erro) {
-      alert("Não foi possível importar o backup.");
+      alert("Não foi possível importar o backup. Confira o formato do arquivo.");
+    } finally {
+      evento.target.value = "";
     }
-
-    evento.target.value = "";
   };
 
   leitor.readAsText(arquivo);

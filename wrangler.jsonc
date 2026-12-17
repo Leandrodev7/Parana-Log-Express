@@ -1,0 +1,10 @@
+{
+  "name": "parana-log-express",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-17",
+  "previews": {},
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}

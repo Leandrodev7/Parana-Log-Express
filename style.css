@@ -545,72 +545,8 @@ h2 {
   color: #ad4540 !important;
 }
 
-.pix-selo {
-  width: 35px;
-  height: 35px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #d9e7dc;
-  border-radius: 50%;
-  color: #376b4a;
-  font-size: 9px;
-  font-weight: 750;
-}
-
 .texto-apoio {
   margin: -7px 0 13px;
-}
-
-.qr-box {
-  min-height: 163px;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  overflow: hidden;
-  border: 1px dashed #d9e1da;
-  border-radius: 6px;
-  background: #fafbf9;
-}
-
-#qr {
-  display: block;
-  width: min(100%, 190px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: #fff;
-}
-
-#qr[hidden],
-#pix[hidden] {
-  display: none;
-}
-
-#aviso {
-  color: #7e8a82;
-  font-size: 10px;
-  text-align: center;
-}
-
-#pix {
-  max-height: 82px;
-  margin-top: 10px;
-  padding: 10px;
-  overflow: auto;
-  border: 1px solid #e3e8e3;
-  border-radius: 5px;
-  background: #fafbf9;
-  color: #59665e;
-  font-size: 10px;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-.botao-copiar {
-  width: 100%;
-  min-height: 40px;
-  margin-top: 10px;
-  font-size: 10px;
 }
 
 .painel-historico .painel-cabecalho {
@@ -979,9 +915,6 @@ h2 {
     grid-column: auto;
   }
 
-  .qr-box {
-    min-height: 176px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

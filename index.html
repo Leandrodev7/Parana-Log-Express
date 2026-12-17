@@ -31,13 +31,6 @@
     />
     <title>Paraná Log Express | Calculadora de frete e entregas</title>
 
-    <!-- Acompanhamento de visitas com Umami Analytics -->
-    <script
-      defer
-      src="https://cloud.umami.is/script.js"
-      data-website-id="0537a3ac-e3be-4615-95a8-c6b718ea1641"
-    ></script>
-
     <link rel="stylesheet" href="style.css" />
   </head>
 
@@ -70,9 +63,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V11m5 5V5m5 11v-7" /></svg>
             Resultado
           </a>
-          <a href="#pagamento">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5h3l9 9-4.5 4.5-9-9v-3z" /><path d="m9 8 7 7m-7 0 5-5" /></svg>
-            Pagamento PIX
+          <a href="#privacidade">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+            Privacidade e dados
           </a>
           <a href="#historico">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14v12H5zM8 4.5v5m8-5v5M5 11h14" /></svg>
@@ -130,7 +123,7 @@
                 <div class="form-grid">
                   <div class="campo">
                     <label for="cliente">Cliente</label>
-                    <input id="cliente" type="text" placeholder="Nome do cliente" autocomplete="organization" required />
+                    <input id="cliente" type="text" maxlength="300" placeholder="Nome do cliente" autocomplete="organization" required />
                   </div>
                   <div class="campo">
                     <label for="veiculo">Veículo</label>
@@ -149,11 +142,11 @@
                 </div>
                 <div class="campo">
                   <label for="origem">Origem</label>
-                  <input id="origem" type="text" placeholder="Local de origem" autocomplete="off" required />
+                  <input id="origem" type="text" maxlength="300" placeholder="Local de origem" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="destino">Destino</label>
-                  <input id="destino" type="text" placeholder="Local de destino" autocomplete="off" required />
+                  <input id="destino" type="text" maxlength="300" placeholder="Local de destino" autocomplete="off" required />
                 </div>
                 <div class="campo">
                   <label for="tipoCarga">Tipo de carga</label>
@@ -209,7 +202,7 @@
               </div>
               </form>
               <p class="ajuda-formulario">
-                O cálculo usa os valores informados acima. Confira se as despesas da viagem estão completas.
+                O cálculo usa os valores informados. O histórico fica somente neste navegador, sem conta ou sincronização. Evite inserir dados pessoais ou confidenciais de clientes.
               </p>
             </section>
 
@@ -242,22 +235,16 @@
           </div>
 
           <aside class="coluna-lateral">
-            <section class="painel painel-pix" id="pagamento" aria-labelledby="titulo-pix">
+            <section class="painel painel-privacidade" id="privacidade" aria-labelledby="titulo-privacidade">
               <div class="painel-cabecalho">
-                <div>
-                  <h2 id="titulo-pix">PIX</h2>
-                </div>
-                <span class="pix-selo" aria-hidden="true">PIX</span>
+                <div><h2 id="titulo-privacidade">Privacidade e dados</h2></div>
               </div>
               <p class="texto-apoio">
-                Calcule o frete para gerar o código e o QR Code do pagamento.
+                Os registros ficam neste navegador e não são enviados a um servidor. Qualquer pessoa com acesso a este perfil do navegador pode consultar o histórico.
               </p>
-              <div class="qr-box">
-                <img id="qr" alt="QR Code para pagamento PIX" hidden />
-                <span id="aviso">O QR Code aparecerá aqui</span>
-              </div>
-              <div id="pix" aria-label="Código PIX" hidden></div>
-              <button id="copiar" class="sec botao-copiar" type="button">Copiar código PIX</button>
+              <p class="texto-apoio">
+                Não insira dados pessoais ou confidenciais de clientes. Exporte backups e guarde-os em local seguro. Pagamentos PIX não estão habilitados nesta versão.
+              </p>
             </section>
 
             <section class="painel painel-historico" id="historico" aria-labelledby="titulo-historico">
@@ -271,7 +258,7 @@
                 <button id="exportarBackup" class="sec" type="button">Exportar backup</button>
                 <button id="importarBackup" class="sec" type="button">Importar backup</button>
               </div>
-              <input type="file" id="arquivoBackup" accept=".json" hidden />
+              <input type="file" id="arquivoBackup"  hidden />
             </section>
           </aside>
         </div>
@@ -285,6 +272,7 @@
       </div>
     </div>
 
+    <script src="core.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

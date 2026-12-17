@@ -1,0 +1,35 @@
+name: Validacao
+
+on:
+  push:
+    branches:
+      - main
+      - fix/security-and-reliability
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verificar sintaxe JavaScript
+        run: |
+          node --check core.js
+          node --check script.js
+          node --check worker.js
+          node --check tests/core.test.js
+      - name: Executar testes unitários
+        run: node --test tests/core.test.js
+      - name: Validar configuração e empacotamento Cloudflare sem publicar
+        run: npx --yes wrangler@4 deploy --dry-run
+      - name: Verificar remoção da integração PIX e rastreador
+        run: |
+          ! grep -Eq 'BR\.GOV\.BCB\.PIX|api\.qrserver\.com|gerarPix|const CHAVE' script.js
+          ! grep -q 'qrserver.com' index.html
+          ! grep -Eq 'qr-box|pix-selo|#qr|#pix|#aviso' style.css
+          ! grep -Eq 'cloud\.umami\.is|data-website-id' index.html
