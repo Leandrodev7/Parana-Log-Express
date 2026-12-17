@@ -27,6 +27,8 @@ Abra `index.html` em um navegador moderno. Preencha os dados e selecione **Calcu
 ## Tecnologias
 
 - HTML, CSS e JavaScript sem dependências de runtime.
+- `core.js` concentra as regras de cálculo e validação, com testes automatizados em `tests/core.test.js`.
+- Execute `node --test tests/core.test.js` com Node.js 22 ou compatível para rodar os testes.
 - `localStorage` para persistência local.
 - Sem integração de pagamento e sem envio de dados a um serviço de QR Code.
 
