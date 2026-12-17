@@ -16,6 +16,11 @@ function lerEntregas() {
 }
 
 function gravarEntregas(entregas) {
+  if (!validarBackup(entregas)) {
+    alert("Os dados do histórico estão inválidos ou excedem o limite permitido.");
+    return false;
+  }
+
   try {
     localStorage.setItem("entregas", JSON.stringify(entregas));
     return true;
@@ -32,7 +37,9 @@ function validarBackup(dados) {
   return dados.every((item) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return false;
     if (!camposTexto.every((campo) => typeof item[campo] === "string" && item[campo].length <= 300)) return false;
-    return camposNumero.every((campo) => typeof item[campo] === "number" && Number.isFinite(item[campo]));
+    if (!camposNumero.every((campo) => typeof item[campo] === "number" && Number.isFinite(item[campo]) && Math.abs(item[campo]) <= 1e12)) return false;
+    return item.km > 0 && item.diesel > 0 && item.consumo > 0 && item.valorCobrado > 0 &&
+      item.pedagio >= 0 && item.outras >= 0 && item.custoCombustivel >= 0 && item.custoTotal >= 0;
   });
 }
 
@@ -234,6 +241,11 @@ function salvarEntrega() {
 
   const entregasSalvas = lerEntregas();
 
+  if (entregasSalvas.length >= LIMITE_ENTREGAS) {
+    alert("O histórico atingiu o limite de 5.000 entregas. Exporte um backup antes de continuar.");
+    return;
+  }
+
   entregasSalvas.push(ultimaEntrega);
 
   if (!gravarEntregas(entregasSalvas)) return;
@@ -405,9 +417,23 @@ document.querySelectorAll('a[href="#nova-entrega"]').forEach((atalho) => {
   atalho.addEventListener("click", iniciarNovaEntrega);
 });
 
-document.getElementById("form-entrega").addEventListener("submit", (evento) => {
+const formularioEntrega = document.getElementById("form-entrega");
+
+formularioEntrega.addEventListener("submit", (evento) => {
   evento.preventDefault();
   calcular();
+});
+
+formularioEntrega.addEventListener("input", (evento) => {
+  if (evento.target.matches("input, select")) {
+    invalidarResultado();
+  }
+});
+
+formularioEntrega.addEventListener("change", (evento) => {
+  if (evento.target.matches("input, select")) {
+    invalidarResultado();
+  }
 });
 
 document.getElementById("salvar").addEventListener("click", salvarEntrega);
@@ -489,7 +515,12 @@ mostrarHistorico();
       alert("Não foi possível importar o backup.");
     }
 
+    leitor.onerror = function () {
+    alert("Não foi possível ler o arquivo selecionado.");
     evento.target.value = "";
+  };
+
+  evento.target.value = "";
   };
 
   leitor.readAsText(arquivo);
